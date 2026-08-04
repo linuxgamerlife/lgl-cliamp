@@ -137,7 +137,7 @@ See the [fork changelog](CHANGELOG.md) for completed work and the [original impl
 
 ## Upstream Documentation
 
-The complete player documentation remains available in the repository's [main README](../README.md) and [`docs/`](../docs/). Upstream releases and project information are available from [bjarneo/cliamp](https://github.com/bjarneo/cliamp).
+The complete original documentation is available in the [upstream cliamp README](https://github.com/bjarneo/cliamp/blob/main/README.md). Additional documentation is available in this repository's [`docs/`](docs/) directory, while upstream releases and project information are available from [bjarneo/cliamp](https://github.com/bjarneo/cliamp).
 
 ---
 
