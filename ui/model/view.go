@@ -115,13 +115,6 @@ func (m Model) View() tea.View {
 		return tea.NewView("")
 	}
 	m.recomputeLayout()
-	if m.layout.tooSmall() {
-		content := fmt.Sprintf("Terminal too small. Resize to at least 40x10 (current: %dx%d).", m.width, m.height)
-		view := tea.NewView(ui.FitRect(content, max(1, m.width), max(1, m.height)))
-		view.AltScreen = true
-		return view
-	}
-
 	screen := m.activeScreen()
 	contentFirst := m.usesContentFirstLayout()
 	if !screen.hidesVisualizer() && !contentFirst {
@@ -132,6 +125,8 @@ func (m Model) View() tea.View {
 	switch screen {
 	case screenFullVisualizer:
 		content = m.renderFullVisualizer()
+	case screenMinimalVisualizer:
+		content = m.renderMinimalVisualizer()
 	default:
 		// Overlays render in the playlist region (renderMainBody), with their
 		// header/help supplied by renderPlaylistHeader / renderHelp. List-heavy
@@ -436,6 +431,20 @@ func (m Model) renderFullVisualizer() string {
 		m.renderSeekBar(),
 		"",
 		helpKey("V", "Exit ") + helpKey("v", "Mode:"+m.vis.ModeName()+" ") + helpKey("Spc", "▶❚❚ ") + helpKey("<>", "Trk ") + helpKey("+-", "Vol ") + helpKey("?", "Keys"),
+	}
+
+	return strings.Join(sections, "\n")
+}
+
+// renderMinimalVisualizer renders track details, the visualizer, and seek bar
+// without the full visualizer view's control legend.
+func (m Model) renderMinimalVisualizer() string {
+	sections := []string{
+		m.renderTrackInfo(),
+		m.renderTimeStatus(),
+		"",
+		m.renderSpectrum(),
+		m.renderSeekBar(),
 	}
 
 	return strings.Join(sections, "\n")

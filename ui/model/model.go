@@ -57,7 +57,7 @@ func (f focusArea) label() string {
 // main playback screen and the provider playlist pane.
 func (m Model) mainFocusAreas() []focusArea {
 	areas := []focusArea{focusPlaylist}
-	if m.layout.tier == layoutMinimal || m.layout.tier == layoutTooSmall {
+	if m.layout.tier == layoutMinimal {
 		return areas
 	}
 	areas = append(areas, focusEQ)
@@ -128,6 +128,7 @@ const (
 	screenLyrics
 	screenJump
 	screenFullVisualizer
+	screenMinimalVisualizer
 )
 
 func (s topLevelScreen) hidesVisualizer() bool {
@@ -169,7 +170,7 @@ func (s topLevelScreen) label() string {
 		return "Lyrics"
 	case screenJump:
 		return "Jump to Time"
-	case screenFullVisualizer:
+	case screenFullVisualizer, screenMinimalVisualizer:
 		return "Visualizer"
 	default:
 		return ""
@@ -392,6 +393,8 @@ type Model struct {
 
 	// Full-screen visualizer mode (Shift+V)
 	fullVis bool
+	// Minimal full-screen visualizer mode (Alt+V)
+	minimalVis bool
 
 	autoPlay       bool // start playing immediately on launch
 	lowPower       bool // lower UI/render cadences in low-power mode
@@ -407,6 +410,8 @@ type Model struct {
 
 func (m Model) activeScreen() topLevelScreen {
 	switch {
+	case m.minimalVis:
+		return screenMinimalVisualizer
 	case m.fullVis:
 		return screenFullVisualizer
 	case m.keymap.visible:

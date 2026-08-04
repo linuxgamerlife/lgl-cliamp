@@ -184,19 +184,13 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) tea.Cmd {
 		return nil
 	}
 	if msg.String() == "ctrl+k" && !m.keymap.visible {
-		if m.fullVis {
-			m.exitFullVisualizer()
+		if m.fullVis || m.minimalVis {
+			m.exitVisualizerView()
 		}
 		m.openKeymap()
 		return nil
 	}
-	if m.width > 0 && m.layout.tooSmall() {
-		if msg.String() == "q" {
-			return m.quit()
-		}
-		return nil
-	}
-	if m.fullVis {
+	if m.fullVis || m.minimalVis {
 		return m.handleFullVisualizerKey(msg)
 	}
 	if m.keymap.visible {
@@ -798,6 +792,10 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) tea.Cmd {
 		m.fullVis = !m.fullVis
 		m.recomputeLayout()
 
+	case "alt+v":
+		m.minimalVis = !m.minimalVis
+		m.recomputeLayout()
+
 	case "ctrl+x":
 		if m.focus == focusPlaylist {
 			m.toggleExpandedView()
@@ -836,7 +834,12 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) tea.Cmd {
 }
 
 func (m *Model) exitFullVisualizer() {
+	m.exitVisualizerView()
+}
+
+func (m *Model) exitVisualizerView() {
 	m.fullVis = false
+	m.minimalVis = false
 	m.recomputeLayout()
 }
 
@@ -844,8 +847,16 @@ func (m *Model) handleFullVisualizerKey(msg tea.KeyPressMsg) tea.Cmd {
 	switch msg.String() {
 	case "q":
 		return m.quit()
-	case "esc", "backspace", "b", "V":
-		m.exitFullVisualizer()
+	case "esc", "backspace", "b":
+		m.exitVisualizerView()
+	case "V":
+		if m.fullVis {
+			m.exitVisualizerView()
+		}
+	case "alt+v":
+		if m.minimalVis {
+			m.exitVisualizerView()
+		}
 	case "space":
 		cmd := m.togglePlayPause()
 		m.notifyPlayback()
@@ -879,7 +890,7 @@ func (m *Model) handleFullVisualizerKey(msg tea.KeyPressMsg) tea.Cmd {
 		m.vis.RequestRefresh()
 		m.refreshChrome()
 	case "ctrl+k", "?":
-		m.exitFullVisualizer()
+		m.exitVisualizerView()
 		m.openKeymap()
 	}
 	return nil

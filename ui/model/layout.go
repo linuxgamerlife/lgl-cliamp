@@ -5,8 +5,7 @@ import "github.com/bjarneo/cliamp/ui"
 type layoutTier int
 
 const (
-	layoutTooSmall layoutTier = iota
-	layoutMinimal
+	layoutMinimal layoutTier = iota
 	layoutCompact
 	layoutFull
 )
@@ -22,10 +21,7 @@ type frameLayout struct {
 	bodyRows           int
 	visualizerRows     int
 	fullVisualizerRows int
-}
-
-func (l frameLayout) tooSmall() bool {
-	return l.tier == layoutTooSmall
+	minimalVisRows     int
 }
 
 func (m *Model) recomputeLayout() {
@@ -43,6 +39,9 @@ func (m *Model) recomputeLayout() {
 	}
 	paddingH := min(ui.PaddingH, max(0, (frameWidth-1)/2))
 	paddingV := min(ui.VerticalPadding(), max(0, (height-1)/2))
+	if m.minimalVis {
+		paddingV = 0
+	}
 
 	layout := frameLayout{
 		frameWidth: frameWidth,
@@ -52,8 +51,6 @@ func (m *Model) recomputeLayout() {
 		footerRows: 1,
 	}
 	switch {
-	case width < 40 || height < 10:
-		layout.tier = layoutTooSmall
 	case width >= 80 && height >= 24:
 		layout.tier = layoutFull
 		layout.visualizerRows = ui.DefaultVisRows
@@ -77,23 +74,24 @@ func (m *Model) recomputeLayout() {
 	}
 
 	layout.fullVisualizerRows = max(1, height-6-2*paddingV)
-	if !layout.tooSmall() {
-		layout.bodyRows = max(1, height-2*paddingV-layout.fixedRows-layout.footerRows)
-		limit := maxPlVisible
-		if m.heightExpanded {
-			limit = layout.bodyRows
-		} else if contentFirst {
-			limit = maxPlExpandVisible
-		}
-		m.plVisible = min(limit, layout.bodyRows)
+	layout.minimalVisRows = max(1, height-4-2*paddingV)
+	layout.bodyRows = max(1, height-2*paddingV-layout.fixedRows-layout.footerRows)
+	limit := maxPlVisible
+	if m.heightExpanded {
+		limit = layout.bodyRows
+	} else if contentFirst {
+		limit = maxPlExpandVisible
 	}
+	m.plVisible = min(limit, layout.bodyRows)
 
 	m.layout = layout
 	ui.FrameStyle = ui.FrameStyle.Padding(paddingV, paddingH).Width(frameWidth)
 	ui.PanelWidth = layout.panelWidth
 	if m.vis != nil {
 		m.vis.Cols = layout.panelWidth
-		if m.fullVis {
+		if m.minimalVis {
+			m.vis.Rows = layout.minimalVisRows
+		} else if m.fullVis {
 			m.vis.Rows = layout.fullVisualizerRows
 		} else {
 			rows := layout.visualizerRows

@@ -33,7 +33,7 @@ Implement as two separate commits:
   - Odd column counts use one center bass column.
   - Even column counts use two matching center bass columns.
 - Build the mirrored levels before animation state is synchronized so bars and falling peak caps use identical column indices.
-- Keep the existing `ClassicPeak` mode/configuration name; add no setting or toggle.
+- Keep `ClassicPeak` unchanged and add the mirrored layout as a separate `ClassicPeakMirror` mode.
 
 ## Tests
 

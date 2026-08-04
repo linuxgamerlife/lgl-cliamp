@@ -37,7 +37,7 @@ and library commands.
 | `o` | Open file browser |
 | `b` `Esc` | Back to provider |
 
-At the minimal `40x10` layout, `Tab` keeps playback focus on the playlist, so
+In the minimal layout, `Tab` keeps playback focus on the playlist, so
 EQ, source, and speed settings cannot be changed accidentally. `Esc` still
 opens the separate, visible provider-list view.
 
@@ -63,6 +63,7 @@ fields support these editor keys:
 | `v` | Cycle visualizer |
 | `Ctrl+V` | Pick visualizer from a list (live preview) |
 | `V` | Full screen visualizer |
+| `Alt+V` | Minimal full-screen visualizer (track details, visualizer, and seek bar) |
 | `Ctrl+H` | Toggle album headers |
 
 Theme and visualizer pickers support `/` filtering. While browsing, arrow keys

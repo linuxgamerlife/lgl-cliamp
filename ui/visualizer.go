@@ -44,6 +44,7 @@ const (
 	VisBricks                     // solid bricks with gaps
 	VisColumns                    // many thin columns
 	VisClassicPeak                // classic falling peak caps over thin columns
+	VisPeakMirror                 // mirrored classic peaks with bass in the center
 	VisWave                       // braille waveform oscilloscope
 	VisScatter                    // braille particle sparkle
 	VisFlame                      // braille rising flame tendrils
@@ -451,6 +452,7 @@ var visModes = [VisCount]visEntry{
 	VisBricks:      {"Bricks", newFastRenderOnlyDriver(spectrumAnalysisSpec(DefaultSpectrumBands), TickAnim, (*Visualizer).renderBricks)},
 	VisColumns:     {"Columns", newFastRenderOnlyDriver(spectrumAnalysisSpec(DefaultSpectrumBands), TickAnim, (*Visualizer).renderColumns)},
 	VisClassicPeak: {"ClassicPeak", newClassicPeakDriver},
+	VisPeakMirror:  {"ClassicPeakMirror", newClassicPeakMirrorDriver},
 	VisWave:        {"Wave", newFastRenderOnlyDriver(spectrumAnalysisSpec(0), TickWave, func(v *Visualizer, _ []float64) string { return v.renderWave() })},
 	VisScatter:     {"Scatter", newRenderOnlyDriver(spectrumAnalysisSpec(DefaultSpectrumBands), (*Visualizer).renderScatter)},
 	VisFlame:       {"Flame", newFlameDriver},

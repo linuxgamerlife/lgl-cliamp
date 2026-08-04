@@ -82,7 +82,7 @@ func (m Model) effectivePlaylistVisible() int {
 		}
 		return 0
 	}
-	if m.layout.tooSmall() || m.layout.bodyRows <= 0 {
+	if m.layout.bodyRows <= 0 {
 		return 0
 	}
 	return min(m.plVisible, m.layout.bodyRows)
@@ -93,9 +93,6 @@ func (m *Model) refreshChrome() {
 }
 
 func (m *Model) clampActiveScrollState() {
-	if m.layout.tooSmall() {
-		return
-	}
 	if m.provSearch.active {
 		m.provSearchMaybeAdjustScroll()
 		return

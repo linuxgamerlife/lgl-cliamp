@@ -51,6 +51,7 @@ var classicPeakGlyphs = [4]rune{
 }
 
 type classicPeakDriver struct {
+	mirrored bool
 	barPos   []float64
 	peakPos  []float64
 	peakVel  []float64
@@ -61,6 +62,10 @@ type classicPeakDriver struct {
 
 func newClassicPeakDriver() visModeDriver {
 	return &classicPeakDriver{}
+}
+
+func newClassicPeakMirrorDriver() visModeDriver {
+	return &classicPeakDriver{mirrored: true}
 }
 
 func (*classicPeakDriver) AnalysisSpec(*Visualizer) VisAnalysisSpec {
@@ -138,7 +143,8 @@ func (d *classicPeakDriver) TickInterval(v *Visualizer, ctx VisTickContext) time
 }
 
 func (d *classicPeakDriver) OnEnter(*Visualizer) {
-	*d = classicPeakDriver{}
+	mirrored := d.mirrored
+	*d = classicPeakDriver{mirrored: mirrored}
 }
 
 func (d *classicPeakDriver) OnLeave(*Visualizer) {}
@@ -159,7 +165,29 @@ func (d *classicPeakDriver) animating(v *Visualizer) bool {
 
 func (d *classicPeakDriver) levels(v *Visualizer) []float64 {
 	activeCols := classicPeakColsForWidth(PanelWidth)
-	return resampleBandsLinear(v.bands, activeCols)
+	if !d.mirrored {
+		return resampleBandsLinear(v.bands, activeCols)
+	}
+	return classicPeakMirrorBands(v.bands, activeCols)
+}
+
+func classicPeakMirrorBands(bands []float64, totalCols int) []float64 {
+	if totalCols <= 0 || len(bands) == 0 {
+		return nil
+	}
+
+	sideCols := (totalCols + 1) / 2
+	side := resampleBandsLinear(bands, sideCols)
+	if sideCols == 1 {
+		side[0] = bands[0]
+	}
+
+	out := make([]float64, totalCols)
+	for i, level := range side {
+		out[sideCols-1-i] = level
+		out[totalCols-sideCols+i] = level
+	}
+	return out
 }
 
 func (d *classicPeakDriver) frameInterval(v *Visualizer) time.Duration {

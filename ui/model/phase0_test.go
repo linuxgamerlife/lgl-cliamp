@@ -75,6 +75,50 @@ func TestFullVisualizerBlocksHiddenPlaylistMutations(t *testing.T) {
 	}
 }
 
+func TestMinimalVisualizerBlocksHiddenPlaylistMutations(t *testing.T) {
+	player := &playbackFakeEngine{}
+	p := playlist.New()
+	p.Add(playlist.Track{Path: "one.mp3", Title: "One"})
+	m := Model{
+		player:     player,
+		playlist:   p,
+		vis:        ui.NewVisualizer(float64(player.SampleRate())),
+		minimalVis: true,
+	}
+
+	m.handleKey(tea.KeyPressMsg{Text: "x"})
+	if got := m.playlist.Len(); got != 1 {
+		t.Fatalf("playlist length after hidden remove = %d, want 1", got)
+	}
+
+	m.handleKey(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
+	if m.minimalVis {
+		t.Fatal("minimalVis = true after Ctrl+K, want false")
+	}
+	if !m.keymap.visible {
+		t.Fatal("keymap.visible = false after Ctrl+K, want true")
+	}
+}
+
+func TestAltVOpensAndClosesMinimalVisualizer(t *testing.T) {
+	m := Model{
+		player:   &playbackFakeEngine{},
+		playlist: playlist.New(),
+		vis:      ui.NewVisualizer(44100),
+	}
+	key := tea.KeyPressMsg{Code: 'v', Mod: tea.ModAlt}
+
+	m.handleKey(key)
+	if !m.minimalVis || m.activeScreen() != screenMinimalVisualizer {
+		t.Fatalf("Alt+V did not open minimal visualizer: visible=%t screen=%v", m.minimalVis, m.activeScreen())
+	}
+
+	m.handleKey(key)
+	if m.minimalVis {
+		t.Fatal("Alt+V did not close minimal visualizer")
+	}
+}
+
 func TestClosingProviderSearchCancelsItsRequest(t *testing.T) {
 	canceled := false
 	m := Model{spotSearch: spotSearchState{

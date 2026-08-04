@@ -43,7 +43,7 @@ func TestFrameLayoutTiers(t *testing.T) {
 		wantTier    layoutTier
 		wantVisRows int
 	}{
-		{name: "too small", width: 39, height: 9, wantTier: layoutTooSmall},
+		{name: "below former minimum", width: 39, height: 9, wantTier: layoutMinimal, wantVisRows: 0},
 		{name: "minimal", width: 40, height: 10, wantTier: layoutMinimal},
 		{name: "compact", width: 56, height: 16, wantTier: layoutCompact, wantVisRows: 3},
 		{name: "full", width: 80, height: 24, wantTier: layoutFull, wantVisRows: ui.DefaultVisRows},
@@ -54,12 +54,6 @@ func TestFrameLayoutTiers(t *testing.T) {
 			m := newLayoutTestModel(tt.width, tt.height)
 			if m.layout.tier != tt.wantTier {
 				t.Fatalf("layout tier = %v, want %v", m.layout.tier, tt.wantTier)
-			}
-			if tt.wantTier == layoutTooSmall {
-				if m.layout.bodyRows != 0 {
-					t.Fatalf("body rows = %d, want 0", m.layout.bodyRows)
-				}
-				return
 			}
 			if m.layout.bodyRows < 1 {
 				t.Fatalf("body rows = %d, want at least one", m.layout.bodyRows)
@@ -94,6 +88,57 @@ func TestResponsiveViewsFitTerminal(t *testing.T) {
 				if got := lipgloss.Width(line); got > size.width {
 					t.Fatalf("line width = %d, want <= %d: %q", got, size.width, line)
 				}
+			}
+		})
+	}
+}
+
+func TestMinimalVisualizerUsesReclaimedChromeRows(t *testing.T) {
+	m := newLayoutTestModel(80, 24)
+	m.fullVis = true
+	m.recomputeLayout()
+	fullRows := m.vis.Rows
+
+	m.fullVis = false
+	m.minimalVis = true
+	m.recomputeLayout()
+	if got, want := m.vis.Rows, fullRows+4; got != want {
+		t.Fatalf("minimal visualizer rows = %d, want %d", got, want)
+	}
+	if m.layout.paddingV != 0 {
+		t.Fatalf("minimal visualizer vertical padding = %d, want 0", m.layout.paddingV)
+	}
+
+	out := m.View().Content
+	if strings.Contains(out, "Exit") || strings.Contains(out, "Mode:") {
+		t.Fatalf("minimal visualizer rendered full-view controls: %q", out)
+	}
+	if got := lipgloss.Height(out); got > m.height {
+		t.Fatalf("minimal visualizer height = %d, want <= %d", got, m.height)
+	}
+}
+
+func TestViewsCanRenderBelowFormerGlobalMinimum(t *testing.T) {
+	m := newLayoutTestModel(40, 6)
+	for _, view := range []struct {
+		name       string
+		fullVis    bool
+		minimalVis bool
+	}{
+		{name: "main"},
+		{name: "full visualizer", fullVis: true},
+		{name: "minimal visualizer", minimalVis: true},
+	} {
+		t.Run(view.name, func(t *testing.T) {
+			m.fullVis = view.fullVis
+			m.minimalVis = view.minimalVis
+			m.recomputeLayout()
+			out := m.View().Content
+			if strings.Contains(out, "Terminal too small") {
+				t.Fatalf("view rendered obsolete size warning: %q", out)
+			}
+			if got := lipgloss.Height(out); got > m.height {
+				t.Fatalf("view height = %d, want <= %d", got, m.height)
 			}
 		})
 	}
@@ -309,13 +354,14 @@ func TestLongUnicodeContentFitsTerminal(t *testing.T) {
 	}
 }
 
-func TestTooSmallLayoutBlocksHiddenMutations(t *testing.T) {
+func TestUndersizedMinimalLayoutRemainsInteractive(t *testing.T) {
 	m := newLayoutTestModel(39, 9)
 	before := m.playlist.Len()
 	m.handleKey(tea.KeyPressMsg{Text: "x"})
-	if got := m.playlist.Len(); got != before {
-		t.Fatalf("playlist length = %d after hidden remove, want %d", got, before)
+	if got, want := m.playlist.Len(), before-1; got != want {
+		t.Fatalf("playlist length = %d after visible minimal-layout remove, want %d", got, want)
 	}
+	assertViewFits(t, m.View().Content, m.width, m.height)
 }
 
 func TestTrackInfoScrollsWithinBodyBudget(t *testing.T) {

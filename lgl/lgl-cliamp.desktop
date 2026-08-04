@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=LGL Cliamp
+GenericName=Music Player
+Comment=A Fedora-focused customized build of the cliamp terminal music player
+Exec=lgl-cliamp
+Icon=lgl-cliamp
+Terminal=true
+Type=Application
+Categories=Audio;Music;Player;AudioVideo;ConsoleOnly;
+Keywords=music;audio;player;terminal;tui;winamp;radio;podcast;
+StartupNotify=false

@@ -62,7 +62,7 @@ eq_preset = "Flat"
 eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
 # Visualizer mode (leave empty for default Bars)
-# Options: Bars, BarsDot, Rain, BarsOutline, Bricks, Columns, ClassicPeak, Wave, Scatter, Flame, Retro, Pulse, Matrix, Binary, Sakura, Firework, Bubbles, Logo, Terrain, Scope, Heartbeat, Butterfly, Ascii, Firefly, Mosaic, Sand, Geyser, ClassicLED, Stereo, None
+# Options: Bars, BarsDot, Rain, BarsOutline, Bricks, Columns, ClassicPeak, ClassicPeakMirror, Wave, Scatter, Flame, Retro, Pulse, Matrix, Binary, Sakura, Firework, Bubbles, Logo, Terrain, Scope, Heartbeat, Butterfly, Ascii, Firefly, Mosaic, Sand, Geyser, ClassicLED, Stereo, None
 visualizer = "Bars"
 
 # Visualizer volume linking (default: true)
@@ -97,11 +97,11 @@ cliamp adapts its playback screen to the available terminal rectangle:
 | --- | --- |
 | At least `80x24` | Full controls, five-row visualizer, and detailed source controls |
 | At least `56x16` | Compact controls and a three-row visualizer |
-| At least `40x10` | Minimal playback, list, seek bar, and help layout |
-| Smaller than `40x10` | A resize message only |
+| Smaller than `56x16` | Minimal playback layout, clipped to the available terminal rectangle |
 
-`compact = true` caps the frame at 80 columns on wide terminals. It does not
-change the minimum supported terminal size.
+`compact = true` caps the frame at 80 columns on wide terminals. cliamp does
+not enforce a minimum terminal size; content that cannot physically fit is
+clipped while controls remain active.
 
 List-heavy views such as provider browsing, file selection, queues, playlists,
 search results, themes, and keybindings use a content-first layout. It replaces

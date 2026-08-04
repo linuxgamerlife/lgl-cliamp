@@ -81,6 +81,80 @@ func TestClassicPeakModeLookup(t *testing.T) {
 	if got := v.ModeName(); got != "ClassicPeak" {
 		t.Fatalf("ModeName() = %q, want %q", got, "ClassicPeak")
 	}
+
+	got, ok = StringToVisModeExact("ClassicPeakMirror")
+	if !ok || got != VisPeakMirror {
+		t.Fatalf("StringToVisModeExact(ClassicPeakMirror) = (%v, %v), want (%v, true)", got, ok, VisPeakMirror)
+	}
+
+	v.Mode = VisPeakMirror
+	if got := v.ModeName(); got != "ClassicPeakMirror" {
+		t.Fatalf("ModeName() = %q, want %q", got, "ClassicPeakMirror")
+	}
+}
+
+func TestClassicPeakMirrorBands(t *testing.T) {
+	tests := []struct {
+		name string
+		cols int
+		want []float64
+	}{
+		{
+			name: "odd columns share one bass center",
+			cols: 5,
+			want: []float64{0.9, 0.5, 0.1, 0.5, 0.9},
+		},
+		{
+			name: "even columns use a bass center pair",
+			cols: 6,
+			want: []float64{0.9, 0.5, 0.1, 0.1, 0.5, 0.9},
+		},
+		{
+			name: "single column uses bass",
+			cols: 1,
+			want: []float64{0.1},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := classicPeakMirrorBands([]float64{0.1, 0.5, 0.9}, tt.cols)
+			if len(got) != len(tt.want) {
+				t.Fatalf("classicPeakMirrorBands() len = %d, want %d", len(got), len(tt.want))
+			}
+			for i := range tt.want {
+				if math.Abs(got[i]-tt.want[i]) > classicPeakTestEpsilon {
+					t.Fatalf("classicPeakMirrorBands()[%d] = %v, want %v; all levels: %v", i, got[i], tt.want[i], got)
+				}
+			}
+		})
+	}
+}
+
+func TestClassicPeakModesUseIndependentBandLayouts(t *testing.T) {
+	withPanelWidth(t, 10)
+	bands := []float64{0.1, 0.5, 0.9}
+
+	v := NewVisualizer(44100)
+	v.bands = bands
+	original := activateMode(t, v, VisClassicPeak).(*classicPeakDriver)
+	wantOriginal := resampleBandsLinear(bands, classicPeakColsForWidth(PanelWidth))
+	for i, want := range wantOriginal {
+		if got := original.levels(v)[i]; math.Abs(got-want) > classicPeakTestEpsilon {
+			t.Fatalf("ClassicPeak level[%d] = %v, want original layout value %v", i, got, want)
+		}
+	}
+
+	mirrored := activateMode(t, v, VisPeakMirror).(*classicPeakDriver)
+	if !mirrored.mirrored {
+		t.Fatal("ClassicPeakMirror driver did not retain mirrored layout on entry")
+	}
+	wantMirrored := []float64{0.9, 0.5, 0.1, 0.5, 0.9}
+	for i, want := range wantMirrored {
+		if got := mirrored.levels(v)[i]; math.Abs(got-want) > classicPeakTestEpsilon {
+			t.Fatalf("ClassicPeakMirror level[%d] = %v, want %v", i, got, want)
+		}
+	}
 }
 
 func TestVisualizerFrameAdvancesOnTickNotRender(t *testing.T) {
