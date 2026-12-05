@@ -2,7 +2,7 @@
 
 Name:           lgl-cliamp
 Version:        1.62.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Fedora-focused customized build of the cliamp music player
 
 License:        MIT
@@ -49,12 +49,15 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/lgl-cliamp.desktop
 
 %files
 %license LICENSE
-%doc lgl/README.md lgl/CHANGELOG.md
+%doc README.md lgl/CHANGELOG.md
 %{_bindir}/lgl-cliamp
 %{_datadir}/applications/lgl-cliamp.desktop
 %{_datadir}/icons/hicolor/512x512/apps/lgl-cliamp.png
 %{_datadir}/pixmaps/lgl-cliamp.png
 
 %changelog
+* Sat Dec 05 2026 LinuxGamerLife <linuxgamerlife@users.noreply.github.com> - 1.62.0-2
+- Fix documentation path after README moved to the repository root
+
 * Tue Aug 04 2026 LinuxGamerLife <linuxgamerlife@users.noreply.github.com> - 1.62.0-1
 - Initial LGL Cliamp COPR package
