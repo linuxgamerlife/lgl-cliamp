@@ -13,3 +13,4 @@ config.backup.toml
 .env
 .github/workflows/contextowl-changelog.yml
 /lgl/memory.md
+/results/
